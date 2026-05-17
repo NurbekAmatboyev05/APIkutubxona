@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>📚 Kutubxona Boshqaruv Tizimi v2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0f1e;
+      --surface: #111827;
+      --surface2: #1a2235;
+      --border: rgba(255,255,255,0.07);
+      --accent: #6366f1;
+      --accent2: #8b5cf6;
+      --green: #10b981;
+      --red: #ef4444;
+      --yellow: #f59e0b;
+      --text: #f1f5f9;
+      --muted: #64748b;
+      --glass: rgba(255,255,255,0.04);
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      width: 280px;
+      background: rgba(17, 24, 39, 0.95);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 24px 0;
+      z-index: 100;
+      flex-shrink: 0;
+    }
+    .logo { padding: 0 24px; margin-bottom: 40px; display: flex; align-items: center; gap: 12px; }
+    .logo-icon { font-size: 28px; }
+    .logo h1 { font-size: 20px; font-weight: 700; background: linear-gradient(135deg, #6366f1, #8b5cf6, #06b6d4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .logo p { font-size: 12px; color: var(--muted); }
+
+    .nav-links { list-style: none; padding: 0 16px; display: flex; flex-direction: column; gap: 8px; }
+    .nav-link {
+      display: flex; align-items: center; gap: 12px;
+      padding: 14px 20px; border-radius: 12px;
+      color: var(--muted); text-decoration: none; font-weight: 500; font-size: 14px;
+      transition: all 0.2s; cursor: pointer;
+    }
+    .nav-link:hover { background: var(--glass); color: var(--text); }
+    .nav-link.active {
+      background: linear-gradient(135deg, rgba(99,102,241,0.1), rgba(139,92,246,0.1));
+      color: #818cf8; border: 1px solid rgba(99,102,241,0.2);
+    }
+
+    /* ── MAIN CONTENT ── */
+    .main-wrapper {
+      flex: 1; display: flex; flex-direction: column;
+      background-image: radial-gradient(ellipse 80% 50% at 50% -20%, rgba(99,102,241,0.1), transparent),
+                        radial-gradient(ellipse 60% 40% at 80% 80%, rgba(139,92,246,0.05), transparent);
+      overflow-y: auto;
+    }
+    
+    header {
+      padding: 24px 40px; display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border); background: rgba(10,15,30,0.8);
+      backdrop-filter: blur(20px); position: sticky; top: 0; z-index: 50;
+    }
+    .header-title { font-size: 24px; font-weight: 700; }
+    
+    main { padding: 32px 40px; max-width: 1400px; width: 100%; margin: 0 auto; }
+    .view { display: none; animation: fadeIn 0.3s ease forwards; }
+    .view.active { display: block; }
+
+    /* ── BUTTONS ── */
+    .btn {
+      padding: 10px 20px; border-radius: 10px; border: none; cursor: pointer;
+      font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 600;
+      transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; box-shadow: 0 4px 15px rgba(99,102,241,0.35); }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(99,102,241,0.5); }
+    .btn-danger { background: rgba(239,68,68,0.15); color: var(--red); border: 1px solid rgba(239,68,68,0.3); }
+    .btn-danger:hover { background: rgba(239,68,68,0.3); }
+    .btn-ghost { background: var(--glass); color: var(--muted); border: 1px solid var(--border); }
+    .btn-ghost:hover { background: var(--surface2); color: var(--text); }
+
+    /* ── STATS CARDS ── */
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 36px; }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 24px; position: relative; overflow: hidden; transition: transform 0.2s;
+    }
+    .stat-card:hover { transform: translateY(-3px); }
+    .stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; }
+    .stat-card:nth-child(1)::before { background: linear-gradient(90deg, #6366f1, #8b5cf6); }
+    .stat-card:nth-child(2)::before { background: linear-gradient(90deg, #10b981, #06b6d4); }
+    .stat-card:nth-child(3)::before { background: linear-gradient(90deg, #f59e0b, #ef4444); }
+    .stat-card:nth-child(4)::before { background: linear-gradient(90deg, #8b5cf6, #ec4899); }
+    .stat-icon { font-size: 28px; margin-bottom: 12px; }
+    .stat-value { font-size: 36px; font-weight: 800; margin-bottom: 4px; }
+    .stat-label { font-size: 13px; color: var(--muted); }
+
+    /* ── TOOLBAR ── */
+    .toolbar { display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; }
+    .search-box { flex: 1; min-width: 200px; position: relative; }
+    .search-box input {
+      width: 100%; padding: 10px 16px 10px 42px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 10px; color: var(--text); outline: none;
+    }
+    .search-box input:focus { border-color: var(--accent); }
+    .search-box .icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+    select, .form-input {
+      padding: 10px 16px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; color: var(--text); outline: none; font-family: inherit; font-size: 14px;
+    }
+    select:focus, .form-input:focus { border-color: var(--accent); }
+
+    /* ── DATA TABLES ── */
+    .data-table { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: 16px; overflow: hidden; border: 1px solid var(--border); }
+    .data-table th, .data-table td { padding: 16px 24px; text-align: left; border-bottom: 1px solid var(--border); font-size: 14px; }
+    .data-table th { background: var(--surface2); color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; }
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tr:hover td { background: rgba(255,255,255,0.02); }
+    .action-cell { display: flex; gap: 8px; }
+    .action-btn { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border); background: var(--glass); color: var(--muted); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+    .action-btn:hover { background: rgba(239,68,68,0.2); color: var(--red); border-color: rgba(239,68,68,0.4); }
+
+    /* ── BADGES ── */
+    .badge { padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; display: inline-block;}
+    .badge-success { background: rgba(16,185,129,0.15); color: var(--green); border: 1px solid rgba(16,185,129,0.3); }
+    .badge-danger { background: rgba(239,68,68,0.15); color: var(--red); border: 1px solid rgba(239,68,68,0.3); }
+    .badge-warning { background: rgba(245,158,11,0.15); color: var(--yellow); border: 1px solid rgba(245,158,11,0.3); }
+    .badge-primary { background: rgba(99,102,241,0.15); color: #818cf8; border: 1px solid rgba(99,102,241,0.3); }
+
+    /* ── EMPTY STATE ── */
+    .empty-state { text-align: center; padding: 60px 20px; color: var(--muted); background: var(--surface); border-radius: 16px; border: 1px solid var(--border); }
+    .empty-state .icon { font-size: 48px; margin-bottom: 16px; }
+
+    /* ── MODALS ── */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px);
+      z-index: 200; display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s;
+    }
+    .modal-overlay.active { opacity: 1; pointer-events: all; }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+      padding: 32px; width: 100%; max-width: 500px;
+      transform: scale(0.95) translateY(10px); transition: transform 0.25s ease;
+    }
+    .modal-overlay.active .modal { transform: scale(1) translateY(0); }
+    .modal h2 { font-size: 20px; font-weight: 700; margin-bottom: 24px; }
+    .form-group { margin-bottom: 18px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 8px; }
+    .form-input { width: 100%; background: var(--surface2); }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .form-actions { display: flex; gap: 10px; margin-top: 24px; }
+    .form-actions .btn { flex: 1; justify-content: center; padding: 12px; }
+
+    /* ── TOAST ── */
+    .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 300; display: flex; flex-direction: column; gap: 10px; }
+    .toast {
+      padding: 14px 20px; border-radius: 12px; font-size: 14px; font-weight: 500;
+      display: flex; align-items: center; gap: 10px; animation: slideIn 0.3s ease forwards;
+      min-width: 280px; box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+    }
+    .toast-success { background: rgba(16,185,129,0.9); color: #fff; }
+    .toast-error { background: rgba(239,68,68,0.9); color: #fff; }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">
+      <span class="logo-icon">📚</span>
+      <div>
+        <h1>Kutubxona</h1>
+        <p>Boshqaruv Tizimi</p>
+      </div>
+    </div>
+    <ul class="nav-links">
+      <li><a class="nav-link active" onclick="switchTab('dashboard')">📊 Dashboard</a></li>
+      <li><a class="nav-link" onclick="switchTab('books')">📖 Kitoblar</a></li>
+      <li><a class="nav-link" onclick="switchTab('authors')">🧑‍🏫 Mualliflar</a></li>
+      <li><a class="nav-link" onclick="switchTab('members')">👥 Azolar</a></li>
+      <li><a class="nav-link" onclick="switchTab('loans')">🔄 Ijaralar</a></li>
+    </ul>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main-wrapper">
+    <header>
+      <div class="header-title" id="page-title">Dashboard</div>
+      <div class="header-actions" id="header-actions">
+        <!-- Actions dynamically added here -->
+      </div>
+    </header>
+
+    <main>
+      
+      <!-- DASHBOARD VIEW -->
+      <div id="view-dashboard" class="view active">
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-icon">📖</div><div class="stat-value" id="st-books">—</div><div class="stat-label">Jami kitoblar</div></div>
+          <div class="stat-card"><div class="stat-icon">🧑‍🏫</div><div class="stat-value" id="st-authors">—</div><div class="stat-label">Mualliflar</div></div>
+          <div class="stat-card"><div class="stat-icon">👥</div><div class="stat-value" id="st-members">—</div><div class="stat-label">Azolar</div></div>
+          <div class="stat-card"><div class="stat-icon">🔄</div><div class="stat-value" id="st-loans">—</div><div class="stat-label">Aktiv ijaralar</div></div>
+        </div>
+      </div>
+
+      <!-- BOOKS VIEW -->
+      <div id="view-books" class="view">
+        <div class="toolbar">
+          <div class="search-box">
+            <span class="icon">🔍</span>
+            <input type="text" id="search-books" placeholder="Kitob qidirish..." oninput="loadBooks()" />
+          </div>
+          <select id="filter-books" onchange="loadBooks()">
+            <option value="">Barcha holatlar</option>
+            <option value="true">✅ Mavjud</option>
+            <option value="false">📕 Ijarada</option>
+          </select>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th><th>Sarlavha</th><th>Muallif</th><th>Yili</th><th>Janr</th><th>Holat</th><th>Amallar</th>
+            </tr>
+          </thead>
+          <tbody id="books-list"></tbody>
+        </table>
+      </div>
+
+      <!-- AUTHORS VIEW -->
+      <div id="view-authors" class="view">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th><th>Ism-sharif</th><th>Biografiya</th><th>Amallar</th>
+            </tr>
+          </thead>
+          <tbody id="authors-list"></tbody>
+        </table>
+      </div>
+
+      <!-- MEMBERS VIEW -->
+      <div id="view-members" class="view">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th><th>Ism-sharif</th><th>Email</th><th>Qo'shilgan sana</th><th>Amallar</th>
+            </tr>
+          </thead>
+          <tbody id="members-list"></tbody>
+        </table>
+      </div>
+
+      <!-- LOANS VIEW -->
+      <div id="view-loans" class="view">
+        <div class="toolbar">
+          <select id="filter-loans" onchange="loadLoans()">
+            <option value="true">Aktiv ijaralar</option>
+            <option value="false">Barcha ijaralar</option>
+          </select>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th><th>Kitob</th><th>Azo</th><th>Berilgan sana</th><th>Qaytarilgan sana</th><th>Amallar</th>
+            </tr>
+          </thead>
+          <tbody id="loans-list"></tbody>
+        </table>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- MODALS -->
+  <!-- Book Modal -->
+  <div class="modal-overlay" id="modal-book" onclick="closeOnOverlay(event, 'modal-book')">
+    <div class="modal">
+      <h2>Kitob Qo'shish</h2>
+      <form onsubmit="saveBook(event)">
+        <div class="form-group">
+          <label>Sarlavha</label>
+          <input type="text" id="fb-title" class="form-input" required />
+        </div>
+        <div class="form-group">
+          <label>Muallif</label>
+          <select id="fb-author" class="form-input" required></select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Nashr yili</label>
+            <input type="number" id="fb-year" class="form-input" required min="1000" />
+          </div>
+          <div class="form-group">
+            <label>Janr</label>
+            <input type="text" id="fb-genre" class="form-input" required />
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" onclick="closeModal('modal-book')">Bekor qilish</button>
+          <button type="submit" class="btn btn-primary">Saqlash</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Author Modal -->
+  <div class="modal-overlay" id="modal-author" onclick="closeOnOverlay(event, 'modal-author')">
+    <div class="modal">
+      <h2>Muallif Qo'shish</h2>
+      <form onsubmit="saveAuthor(event)">
+        <div class="form-group">
+          <label>Ism-sharif</label>
+          <input type="text" id="fa-name" class="form-input" required />
+        </div>
+        <div class="form-group">
+          <label>Biografiya</label>
+          <textarea id="fa-bio" class="form-input" rows="3"></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" onclick="closeModal('modal-author')">Bekor qilish</button>
+          <button type="submit" class="btn btn-primary">Saqlash</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Member Modal -->
+  <div class="modal-overlay" id="modal-member" onclick="closeOnOverlay(event, 'modal-member')">
+    <div class="modal">
+      <h2>Azo Qo'shish</h2>
+      <form onsubmit="saveMember(event)">
+        <div class="form-group">
+          <label>Ism-sharif</label>
+          <input type="text" id="fm-name" class="form-input" required />
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="fm-email" class="form-input" required />
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" onclick="closeModal('modal-member')">Bekor qilish</button>
+          <button type="submit" class="btn btn-primary">Saqlash</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Loan Modal -->
+  <div class="modal-overlay" id="modal-loan" onclick="closeOnOverlay(event, 'modal-loan')">
+    <div class="modal">
+      <h2>Kitob Berish (Ijara)</h2>
+      <form onsubmit="saveLoan(event)">
+        <div class="form-group">
+          <label>Azo</label>
+          <select id="fl-member" class="form-input" required></select>
+        </div>
+        <div class="form-group">
+          <label>Kitob (Faqat mavjudlari)</label>
+          <select id="fl-book" class="form-input" required></select>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" onclick="closeModal('modal-loan')">Bekor qilish</button>
+          <button type="submit" class="btn btn-primary">Tasdiqlash</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toasts"></div>
+
+  <script>
+    const API = 'http://127.0.0.1:8000';
+
+    // ── NAVIGATION ──
+    const tabs = {
+      'dashboard': { title: '📊 Dashboard', action: '' },
+      'books': { title: '📖 Kitoblar', action: `<button class="btn btn-primary" onclick="openModal('modal-book')">+ Kitob qo'shish</button>` },
+      'authors': { title: '🧑‍🏫 Mualliflar', action: `<button class="btn btn-primary" onclick="openModal('modal-author')">+ Muallif qo'shish</button>` },
+      'members': { title: '👥 Azolar', action: `<button class="btn btn-primary" onclick="openModal('modal-member')">+ Azo qo'shish</button>` },
+      'loans': { title: '🔄 Ijaralar', action: `<button class="btn btn-primary" onclick="openModal('modal-loan')">+ Kitob berish</button>` },
+    };
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
+      event.currentTarget.classList.add('active');
+      
+      document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+      document.getElementById('view-' + tabId).classList.add('active');
+      
+      document.getElementById('page-title').textContent = tabs[tabId].title;
+      document.getElementById('header-actions').innerHTML = tabs[tabId].action;
+
+      if(tabId === 'dashboard') loadStats();
+      if(tabId === 'books') loadBooks();
+      if(tabId === 'authors') loadAuthors();
+      if(tabId === 'members') loadMembers();
+      if(tabId === 'loans') loadLoans();
+    }
+
+    // ── API CALLS ──
+    async function apiCall(endpoint, method = 'GET', body = null) {
+      try {
+        const options = { method, headers: {} };
+        if (body) {
+          options.headers['Content-Type'] = 'application/json';
+          options.body = JSON.stringify(body);
+        }
+        const res = await fetch(API + endpoint, options);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Xatolik yuz berdi');
+        return data;
+      } catch (err) {
+        toast(err.message, 'error');
+        throw err;
+      }
+    }
+
+    // ── LOADERS ──
+    async function loadStats() {
+      try {
+        const d = await apiCall('/stats');
+        document.getElementById('st-books').textContent = d.books.total;
+        document.getElementById('st-authors').textContent = d.authors.total;
+        document.getElementById('st-members').textContent = d.members.total;
+        document.getElementById('st-loans').textContent = d.loans.active;
+      } catch (e) {}
+    }
+
+    async function loadBooks() {
+      const search = document.getElementById('search-books').value;
+      const avail = document.getElementById('filter-books').value;
+      let url = '/books?';
+      if (search) url += `search=${search}&`;
+      if (avail !== '') url += `available=${avail}&`;
+      
+      const books = await apiCall(url);
+      const list = document.getElementById('books-list');
+      list.innerHTML = books.map(b => `
+        <tr>
+          <td>#${b.id}</td>
+          <td><strong>${b.title}</strong></td>
+          <td>${b.author.name}</td>
+          <td>${b.year}</td>
+          <td><span class="badge badge-primary">${b.genre}</span></td>
+          <td>${b.available ? '<span class="badge badge-success">✅ Mavjud</span>' : '<span class="badge badge-danger">📕 Ijarada</span>'}</td>
+          <td class="action-cell">
+            <button class="action-btn" onclick="deleteEntity('/books/${b.id}', loadBooks)" title="O'chirish">🗑️</button>
+          </td>
+        </tr>
+      `).join('') || `<tr><td colspan="7" class="empty-state">Ma'lumot topilmadi</td></tr>`;
+      populateSelects();
+    }
+
+    async function loadAuthors() {
+      const authors = await apiCall('/authors');
+      const list = document.getElementById('authors-list');
+      list.innerHTML = authors.map(a => `
+        <tr>
+          <td>#${a.id}</td>
+          <td><strong>${a.name}</strong></td>
+          <td>${a.bio || '-'}</td>
+          <td class="action-cell">
+            <button class="action-btn" onclick="deleteEntity('/authors/${a.id}', loadAuthors)" title="O'chirish">🗑️</button>
+          </td>
+        </tr>
+      `).join('') || `<tr><td colspan="4" class="empty-state">Ma'lumot topilmadi</td></tr>`;
+    }
+
+    async function loadMembers() {
+      const members = await apiCall('/members');
+      const list = document.getElementById('members-list');
+      list.innerHTML = members.map(m => `
+        <tr>
+          <td>#${m.id}</td>
+          <td><strong>${m.name}</strong></td>
+          <td>${m.email}</td>
+          <td>${m.joined_date}</td>
+          <td class="action-cell">
+            <button class="action-btn" onclick="deleteEntity('/members/${m.id}', loadMembers)" title="O'chirish">🗑️</button>
+          </td>
+        </tr>
+      `).join('') || `<tr><td colspan="5" class="empty-state">Ma'lumot topilmadi</td></tr>`;
+    }
+
+    async function loadLoans() {
+      const activeOnly = document.getElementById('filter-loans').value;
+      const loans = await apiCall(`/loans?active_only=${activeOnly}`);
+      const list = document.getElementById('loans-list');
+      list.innerHTML = loans.map(l => `
+        <tr>
+          <td>#${l.id}</td>
+          <td><strong>${l.book.title}</strong></td>
+          <td>${l.member.name}</td>
+          <td>${l.loan_date}</td>
+          <td>${l.return_date ? `<span class="badge badge-success">${l.return_date}</span>` : '<span class="badge badge-warning">Qaytarilmagan</span>'}</td>
+          <td class="action-cell">
+            ${!l.return_date ? `<button class="btn btn-success btn" style="padding: 6px 12px; font-size:11px;" onclick="returnBook(${l.id})">Qaytarib olish</button>` : '-'}
+          </td>
+        </tr>
+      `).join('') || `<tr><td colspan="6" class="empty-state">Ma'lumot topilmadi</td></tr>`;
+    }
+
+    // ── SAVERS ──
+    async function saveBook(e) {
+      e.preventDefault();
+      await apiCall('/books', 'POST', {
+        title: document.getElementById('fb-title').value,
+        author_id: parseInt(document.getElementById('fb-author').value),
+        year: parseInt(document.getElementById('fb-year').value),
+        genre: document.getElementById('fb-genre').value,
+      });
+      toast('Kitob saqlandi', 'success');
+      closeModal('modal-book');
+      e.target.reset();
+      loadBooks();
+    }
+
+    async function saveAuthor(e) {
+      e.preventDefault();
+      await apiCall('/authors', 'POST', {
+        name: document.getElementById('fa-name').value,
+        bio: document.getElementById('fa-bio').value,
+      });
+      toast('Muallif saqlandi', 'success');
+      closeModal('modal-author');
+      e.target.reset();
+      loadAuthors();
+    }
+
+    async function saveMember(e) {
+      e.preventDefault();
+      await apiCall('/members', 'POST', {
+        name: document.getElementById('fm-name').value,
+        email: document.getElementById('fm-email').value,
+      });
+      toast('Azo saqlandi', 'success');
+      closeModal('modal-member');
+      e.target.reset();
+      loadMembers();
+    }
+
+    async function saveLoan(e) {
+      e.preventDefault();
+      await apiCall('/loans', 'POST', {
+        member_id: parseInt(document.getElementById('fl-member').value),
+        book_id: parseInt(document.getElementById('fl-book').value),
+      });
+      toast('Ijara rasmiylashtirildi', 'success');
+      closeModal('modal-loan');
+      e.target.reset();
+      loadLoans();
+      loadBooks();
+    }
+
+    // ── ACTIONS ──
+    async function deleteEntity(endpoint, reloadCallback) {
+      if(!confirm("Haqiqatan ham o'chirmoqchimisiz?")) return;
+      await apiCall(endpoint, 'DELETE');
+      toast("Muvaffaqiyatli o'chirildi", 'success');
+      reloadCallback();
+    }
+
+    async function returnBook(loanId) {
+      await apiCall(`/loans/${loanId}/return`, 'POST');
+      toast("Kitob qaytarildi", 'success');
+      loadLoans();
+      loadBooks();
+    }
+
+    // ── HELPERS ──
+    async function populateSelects() {
+      const authors = await apiCall('/authors');
+      document.getElementById('fb-author').innerHTML = authors.map(a => `<option value="${a.id}">${a.name}</option>`).join('');
+      
+      const members = await apiCall('/members');
+      document.getElementById('fl-member').innerHTML = members.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
+      
+      const books = await apiCall('/books?available=true');
+      document.getElementById('fl-book').innerHTML = books.map(b => `<option value="${b.id}">${b.title}</option>`).join('');
+    }
+
+    // ── MODAL UTILS ──
+    function openModal(id) { 
+      document.getElementById(id).classList.add('active'); 
+      if(id === 'modal-loan' || id === 'modal-book') populateSelects();
+    }
+    function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+    function closeOnOverlay(e, id) { if(e.target.id === id) closeModal(id); }
+
+    function toast(msg, type = 'info') {
+      const c = document.getElementById('toasts');
+      const t = document.createElement('div');
+      t.className = `toast toast-${type}`;
+      t.textContent = msg;
+      c.appendChild(t);
+      setTimeout(() => t.remove(), 3500);
+    }
+
+    // Init
+    window.onload = () => { loadStats(); populateSelects(); };
+  </script>
+</body>
+</html>
